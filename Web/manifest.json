@@ -1,0 +1,17 @@
+{
+  "name": "El Impostor",
+  "short_name": "Impostor",
+  "description": "El famoso juego del impostor para jugar con amigos.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1a202c",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

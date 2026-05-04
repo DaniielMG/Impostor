@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Impostor</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%); /* Degradado oscuro */
+            color: #e2e8f0; /* Color de texto claro */
+            margin: 0;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain; /* Previene el refresh al arrastrar hacia abajo en móvil */
+            user-select: none; /* Evita selección de texto accidental */
+        }
+        
+        .screen {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            @apply bg-gray-800 p-8 rounded-3xl shadow-2xl w-full border border-gray-700; /* Borde y más redondeado */
+        }
+        
+        .btn {
+            @apply w-full text-white font-bold py-4 px-6 rounded-xl shadow-lg transition-transform duration-200 ease-in-out transform hover:scale-105 active:scale-95;
+            letter-spacing: 0.05em; /* Espaciado de letras */
+        }
+        .btn-primary {
+            @apply bg-indigo-600 hover:bg-indigo-700;
+        }
+        .btn-secondary {
+            @apply bg-gray-600 hover:bg-gray-700;
+        }
+        .btn-danger {
+            @apply bg-red-600 hover:bg-red-700;
+        }
+        .btn-success {
+            @apply bg-green-600 hover:bg-green-700;
+        }
+        
+        /* --- ARREGLO FORZADO TEXTO NEGRO --- */
+        .player-input {
+            background-color: #f3f4f6 !important; /* bg-gray-100 */
+            border: 1px solid #d1d5db !important; /* border-gray-300 */
+            color: #000000 !important; /* TEXTO NEGRO FORZADO */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.75rem; /* p-3 */
+            font-size: 1.125rem; /* text-lg */
+            margin-bottom: 0.5rem; /* mb-2 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+            width: 100%;
+        }
+        .player-input::placeholder {
+            color: #000000 !important; /* Placeholder negro forzado */
+            opacity: 1 !important; 
+        }
+
+        /* Estilo para los selects (desplegables) */
+        select.form-input-styled {
+            background-color: #f3f4f6 !important; /* bg-gray-100 */
+            border: 1px solid #d1d5db !important; /* border-gray-300 */
+            color: #000000 !important; /* TEXTO NEGRO FORZADO */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.75rem; /* p-3 */
+            font-size: 1.125rem; /* text-lg */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+            width: 100%;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 10 13 14 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem; /* Espacio para la flecha */
+        }
+        select.form-input-styled option {
+            color: #000000; /* Texto negro para las opciones */
+            background-color: #ffffff;
+        }
+        /* --- FIN ARREGLO --- */
+
+
+        /* --- ESTILOS MULTI-SELECT --- */
+        .category-dropdown-btn {
+            @apply w-full bg-gray-100 border border-gray-300 text-black font-bold rounded-lg p-3 text-lg shadow-md focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-left flex justify-between items-center;
+        }
+        .category-dropdown-btn:focus {
+            @apply ring-2 ring-indigo-500 border-transparent;
+        }
+        .category-dropdown-menu {
+            @apply absolute w-full bg-gray-700 border border-gray-600 rounded-lg shadow-xl mt-2 p-4 z-10;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .category-dropdown-menu label {
+            @apply block text-white text-lg font-medium p-2 rounded-md hover:bg-gray-600 cursor-pointer;
+        }
+        .category-dropdown-menu input {
+            @apply mr-3 h-5 w-5 align-middle text-indigo-500 border-gray-500 rounded focus:ring-indigo-400;
+        }
+        .category-dropdown-menu .buttons {
+            @apply flex space-x-2 mt-3 pt-3 border-t border-gray-500;
+        }
+        .category-dropdown-menu .buttons .btn {
+            @apply py-2 text-sm;
+        }
+        /* ------------------------------------------- */
+
+        /* --- ESTILOS PARA TOGGLE SWITCH --- */
+        .toggle-switch {
+            @apply relative inline-block w-12 h-6 cursor-pointer;
+        }
+        .toggle-switch input {
+            @apply opacity-0 w-0 h-0;
+        }
+        .slider {
+            @apply absolute top-0 left-0 right-0 bottom-0 bg-gray-500 rounded-full transition-all duration-300;
+        }
+        .slider:before {
+            @apply absolute content-[''] h-4 w-4 left-1 bottom-1 bg-white rounded-full transition-all duration-300;
+        }
+        input:checked + .slider {
+            @apply bg-indigo-500;
+        }
+        input:checked + .slider:before {
+            transform: translateX(1.5rem); /* 24px */
+        }
+        .toggle-label {
+            @apply flex justify-between items-center text-xl text-gray-200;
+        }
+        /* ------------------------------------------- */
+
+        /* --- ESTILO PARA INPUT DE NÚMERO --- */
+        .form-input-number {
+            width: 100%;
+            background-color: #f3f4f6 !important; /* bg-gray-100 */
+            border: 1px solid #d1d5db !important; /* border-gray-300 */
+            color: #000000 !important; /* TEXTO NEGRO FORZADO */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.75rem; /* p-3 */
+            font-size: 1.125rem; /* text-lg */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+        }
+        /* Ocultar flechas en input[type=number] */
+        .form-input-number::-webkit-outer-spin-button,
+        .form-input-number::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .form-input-number {
+            -moz-appearance: textfield; /* Firefox */
+        }
+        /* ------------------------------------------- */
+
+
+        /* Estilos específicos para la tarjeta de rol */
+        .role-card-group {
+            border: 4px solid #4ade80; /* Borde verde para el grupo */
+            background-color: #1f2937; /* Fondo un poco más oscuro */
+        }
+        .role-card-impostor {
+            border: 4px solid #ef4444; /* Borde rojo para el impostor */
+            background-color: #1f2937;
+        }
+        
+        /* NUEVA CLASE PARA EL BORDE NEUTRO */
+        .role-card-neutral {
+            border: 4px solid #e2e8f0; /* Borde claro (casi blanco) */
+        }
+        
+        /* Contenedor para el rol (para el "hand-off" de eventos) */
+        .role-info-container {
+            /* Sin estilos visibles, pero necesario para JS */
+        }
+
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor principal -->
+    <div class="w-full max-w-4xl mx-auto px-4 py-8">
+
+        <!-- Pantalla 0: Intro Video -->
+        <div id="introScreen" class="screen fixed inset-0 z-50 bg-black flex items-center justify-center">
+            <video id="introVideo" class="w-full h-full object-cover">
+                <source src="Intro.mp4" type="video/mp4">
+            </video>
+            <button id="skipIntroBtn" class="absolute bottom-10 right-10 bg-white/20 hover:bg-white/40 text-white px-6 py-2 rounded-full backdrop-blur-md transition-all text-sm font-bold border border-white/30">
+                Saltar Intro
+            </button>
+        </div>
+
+        <!-- Pantalla 1: Configuración -->
+        <div id="setupScreen" class="screen hidden space-y-6">
+            <div class="card">
+                <div class="flex justify-center mb-8">
+                    <!-- Icono de Impostor -->
+                    <svg class="w-20 h-20 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0l3-3-3-3m-1-6a9 9 0 110 18 9 9 0 010-18z"></path></svg>
+                </div>
+                <h1 class="text-5xl font-extrabold text-center mb-8 text-indigo-400">El Impostor</h1>
+                
+                <!-- Lista de Jugadores -->
+                <div>
+                    <label class="text-xl font-bold mb-3 block text-gray-200">Jugadores:</label>
+                    <div id="playerList" class="space-y-3">
+                        <!-- Inputs se añaden aquí -->
+                    </div>
+                    <div class="flex space-x-2 mt-4">
+                        <button id="addPlayerBtn" class="btn btn-secondary text-base py-2 flex-1">+ Añadir</button>
+                        <button id="removePlayerBtn" class="btn btn-danger text-base py-2 flex-1 hidden">- Quitar</button>
+                    </div>
+                </div>
+
+                <!-- Agrupador de Opciones -->
+                <div class="bg-gray-700 p-6 rounded-2xl mt-8 space-y-6">
+                    <!-- Nº de Impostores -->
+                    <div>
+                        <label for="impostorCount" class="text-xl font-bold mb-3 block text-gray-200">Nº de Impostores:</label>
+                        <select id="impostorCount" class="form-input-styled">
+                            <option value="1">1 Impostor</option>
+                            <option value="2" disabled>2 Impostores (min. 5 jugadores)</option>
+                        </select>
+                    </div>
+
+                    <!-- Selección de Categoría (Multi-select) -->
+                    <div>
+                        <label class="text-xl font-bold mb-3 block text-gray-200">Categoría:</label>
+                        <div class="relative">
+                            <!-- Botón del Dropdown -->
+                            <button id="categoryMultiSelectButton" class="category-dropdown-btn">
+                                <span id="categoryButtonText">Seleccionar categorías...</span>
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                            </button>
+                            <!-- Menú del Dropdown -->
+                            <div id="categoryDropdownMenu" class="category-dropdown-menu hidden">
+                                <div id="categoryCheckboxList" class="space-y-1">
+                                    <!-- Checkboxes se añaden aquí -->
+                                </div>
+                                <div class="buttons">
+                                    <button id="selectAllCategoriesBtn" class="btn btn-secondary flex-1">Todas</button>
+                                    <button id="deselectAllCategoriesBtn" class="btn btn-secondary flex-1">Ninguna</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opciones de Juego (Toggles) -->
+                    <div class="space-y-4 pt-4 mt-4 border-t border-gray-600">
+                        <!-- Toggle de Pista -->
+                        <div class="toggle-label">
+                            <span class="font-bold">Pista para Impostor</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleClue" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <!-- Toggle de Modo Troll -->
+                        <div class="toggle-label">
+                            <span class="font-bold">Modo Troll</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggleTroll">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Contenedor de % Troll (oculto) -->
+                        <div id="toggleTrollPercentContainer" class="hidden pl-4 mt-2">
+                            <label for="trollPercent" class="text-lg font-bold mb-2 block text-gray-200">Probabilidad Troll (%):</label>
+                            <input type="number" id="trollPercent" min="0" max="100" value="10" class="form-input-number">
+                            <p class="text-sm text-gray-400 mt-1">Recomendado: 10%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de Empezar -->
+                <button id="startGameBtn" class="btn btn-primary mt-10 text-2xl">¡Empezar Juego!</button>
+                <p id="errorMsg" class="text-red-400 text-center mt-4 hidden text-lg"></p>
+            </div>
+        </div>
+
+        <!-- Pantalla 2: FUSIONADA (Pasar el Móvil + Mostrar Rol) -->
+        <div id="passPhoneScreen" class="screen hidden text-center space-y-8">
+            <div id="roleCard" class="card"> <!-- Usa el ID de la tarjeta para los bordes -->
+                <h2 class="text-4xl font-bold text-gray-100">¡Tu Turno!</h2>
+                <p class="text-6xl font-extrabold text-indigo-400 my-10" id="currentPlayerName"></p>
+                
+                <!-- Contenedor para el botón de revelar y el rol -->
+                <!-- Le damos una altura fija para que el layout no "salte" -->
+                <div class="my-8 min-h-[250px] flex items-center justify-center">
+                    
+                    <!-- Botón para MANTENER PULSADO -->
+                    <button id="holdToRevealBtn" class="btn btn-primary text-2xl p-10">Mantén pulsado para ver tu rol</button>
+
+                    <!-- El rol (oculto por defecto) -->
+                    <!-- ¡El contenedor 'role-info-container' es clave para los eventos! -->
+                    <div id="roleInfo" class="my-8 hidden role-info-container">
+                        <!-- Contenido del rol se inserta aquí por JS -->
+                    </div>
+                </div>
+
+                <!-- Botón de Siguiente movido abajo a la derecha -->
+                <div class="flex justify-end mt-4">
+                    <button id="nextPlayerBtn" class="btn btn-success text-xl w-auto px-8 py-3">Siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla 3: Juego en Curso -->
+        <div id="gameplayScreen" class="screen hidden text-center space-y-8">
+            <div class="card">
+                <h2 class="text-4xl font-extrabold text-indigo-400 mb-6">¡A Jugar!</h2>
+                
+                <!-- NUEVO: Muestra quién empieza -->
+                <p class="text-2xl font-bold text-yellow-300 my-4">¡Empieza <span id="startingPlayerName"></span>!</p>
+                
+                <p class="text-xl text-gray-200">Todos han visto su rol.</p>
+                <p class="text-2xl font-bold text-gray-100 mt-4">La categoría es: <strong id="gameCategory" class="text-yellow-300"></strong></p>
+                
+                <p class="text-xl text-gray-300 mt-8">¡Empiecen a dar sus pistas con cuidado!</p>
+
+                <div class="my-8">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-200">Jugadores:</h3>
+                    <ul id="gamePlayerList" class="text-xl space-y-2 text-gray-100">
+                        <!-- Lista de jugadores aquí -->
+                    </ul>
+                </div>
+                
+                <button id="endGameBtn" class="btn btn-danger mt-10 text-xl">Finalizar Juego / Votación</button>
+            </div>
+        </div>
+
+        <!-- Pantalla 4: Revelación Final -->
+        <div id="revealScreen" class="screen hidden text-center space-y-8">
+            <div class="card">
+                <h2 class="text-4xl font-extrabold text-green-400 mb-6">¡Juego Terminado!</h2>
+                
+                <p class="text-xl text-gray-200">La palabra secreta era:</p>
+                <p class="text-6xl font-extrabold text-yellow-300 my-6" id="revealWord"></p>
+                
+                <p class="text-xl text-gray-200 mt-8">El/Los impostor(es) era(n):</p>
+                <ul id="revealImpostors" class="text-3xl font-bold text-red-400 space-y-2 mt-4">
+                    <!-- Nombres de impostores aquí -->
+                </ul>
+
+                <button id="playAgainBtn" class="btn btn-primary mt-10 text-xl">Jugar de Nuevo</button>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- Elementos de Audio -->
+    <audio id="bgMusic" loop>
+        <source src="bg_music.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="clickSound">
+        <source src="POP2.0.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // --- BASE DE DATOS DE PALABRAS ---
+        // Actualizada con las listas del usuario
+        const wordDatabase = {
+            "Famosos de España": [
+                { word: "Pedro Sánchez", hint: "Falcon" },
+                { word: "Mariano Rajoy", hint: "Plasma" },
+                { word: "Quevedo (Cantante)", hint: "Columbia" },
+                { word: "Rosalía", hint: "Mariposa" },
+                { word: "C. Tangana", hint: "Madrileño" },
+                { word: "Ibai Llanos", hint: "Velada" },
+                { word: "Aitana", hint: "Academia" },
+                { word: "Antonio Banderas", hint: "Zorro" },
+                { word: "Penélope Cruz", hint: "Alcobendas" },
+                { word: "Javier Bardem", hint: "Moneda" },
+                { word: "David Broncano", hint: "Preguntas" },
+                { word: "Isabel Díaz Ayuso", hint: "Fruta" },
+                { word: "Julio Iglesias", hint: "Dedo" },
+                { word: "Fernando Alonso", hint: "33" },
+                { word: "Rafa Nadal", hint: "Manacor" },
+                { word: "Pau Gasol", hint: "Anillo" },
+                { word: "Rey Felipe VI", hint: "Discurso" },
+                { word: "Reina Letizia", hint: "Periodista" },
+                { word: "Karlos Arguiñano", hint: "Chiste" },
+                { word: "Pablo Picasso", hint: "Guernica" },
+                { word: "Salvador Dalí", hint: "Relojes" },
+                // Añadiendo las listas extra a la misma categoría
+                { word: "AuronPlay", hint: "Bromas" },
+                { word: "Rubius", hint: "Minecraft" },
+                { word: "TheGrefg", hint: "Esfera" },
+                { word: "IlloJuan", hint: "Málaga" },
+                { word: "ElXokas", hint: "Clip" },
+                { word: "Vegetta777", hint: "Diamante" },
+                { word: "Willyrex", hint: "Trucos" },
+                { word: "Alexby11", hint: "Amigo" },
+                { word: "DjMariio", hint: "FIFA" },
+                { word: "Ampeter", hint: "Marbella" },
+                { word: "Cristinini", hint: "Entrevista" },
+                { word: "Mayichi", hint: "Tortilla" },
+                { word: "Nil Ojeda", hint: "Retos" },
+                { word: "Míster Jägger", hint: "Caos" },
+                { word: "Reborn", hint: "Roleplay" },
+                { word: "Reven", hint: "Coach" },
+                { word: "Spursito", hint: "Penalti" },
+                { word: "Karchez", hint: "Motor" },
+                { word: "Goorgo", hint: "Heretics" },
+                { word: "Lola Índigo", hint: "Baile" },
+                { word: "Saiko", hint: "Supernova" },
+                { word: "Rels B", hint: "Shorty" },
+                { word: "Bad Gyal", hint: "Chulo" },
+                { word: "Delaossa", hint: "Málaga" },
+                { word: "Cruz Cafuné", hint: "Islas" },
+                { word: "Recycled J", hint: "City Pop" },
+                { word: "Funzo & Baby Loud", hint: "Sad" },
+                { word: "Omar Montes", hint: "Alocao" },
+                { word: "Beret", hint: "Lo siento" },
+                { word: "Amaia", hint: "Inocencia" },
+                { word: "Ana Mena", hint: "Bellodrama" },
+                { word: "Natalia Lacunza", hint: "Nana triste" },
+                { word: "Agoney", hint: "Eurovisión" },
+                { word: "Chanel", hint: "SloMo" },
+                { word: "Ptazeta", hint: "Tenerife" },
+                { word: "RVFV", hint: "Modo Turbo" },
+                { word: "Morad", hint: "Normal" },
+                { word: "Pole.", hint: "Quédate conmigo" },
+                { word: "Duki", hint: "Argentina" },
+                { word: "Úrsula Corberó", hint: "Tokio" },
+                { word: "Álvaro Morte", hint: "Profesor" },
+                { word: "Jaime Lorente", hint: "Denver" },
+                { word: "Ester Expósito", hint: "Élite" },
+                { word: "Arón Piper", hint: "Rebelde" },
+                { word: "Blanca Suárez", hint: "Cable" },
+                { word: "Mario Casas", hint: "3MSC" },
+                { word: "Anna Castillo", hint: "Techo" },
+                { word: "Macarena García", hint: "Goya" },
+                { word: "Miguel Bernardeau", hint: "Élite" },
+                { word: "Omar Ayuso", hint: "Ander" },
+                { word: "Claudia Salas", hint: "Rebeka" },
+                { word: "Martina Cariddi", hint: "Mencía" },
+                { word: "Gerard Piqué", hint: "Kings League" },
+                { word: "Sergio Ramos", hint: "Panenka" },
+                { word: "Pedri", hint: "Barça" },
+                { word: "Gavi", hint: "Corazón" },
+                { word: "Lamine Yamal", hint: "Promesa" },
+                { word: "Alexia Putellas", hint: "Balón de Oro" },
+                { word: "Carlos Alcaraz", hint: "Raqueta" },
+                { word: "Marc Márquez", hint: "MotoGP" },
+                { word: "Joaquín (Betis)", hint: "Bromas" },
+                { word: "Iker Casillas", hint: "Beso" },
+                { word: "Laura Escanes", hint: "Risto" },
+                { word: "Dulceida", hint: "Influencer" },
+                { word: "María Pombo", hint: "Stories" },
+                { word: "Marta Díaz", hint: "TikTok" },
+                { word: "Lola Lolita", hint: "Baile" },
+                { word: "Marina Rivers", hint: "Filtros" },
+                { word: "Naim Darrechi", hint: "Polémica" },
+                { word: "Luc Loren", hint: "Podcast" },
+                { word: "Cristina Pedroche", hint: "Campanadas" },
+                { word: "Susi Caramelo", hint: "Micrófono" },
+                { word: "Jorge Javier Vázquez", hint: "Sálvame" },
+                { word: "Risto Mejide", hint: "Gafas" },
+                { word: "Eva Soriano", hint: "Comedia" },
+                { word: "Ernesto Sevilla", hint: "Muchachada" },
+                { word: "Joaquín Reyes", hint: "Imitaciones" },
+                { word: "Brays Efe", hint: "Paquita" },
+                { word: "Berto Romero", hint: "Andreu" },
+                { word: "Andreu Buenafuente", hint: "Late night" },
+                { word: "Xbuyer", hint: "Hermano" },
+                { word: "Minibuyer", hint: "Canal" },
+                { word: "Skain", hint: "LoL" },
+                { word: "Zeling", hint: "Roleplay" },
+                { word: "Komanche", hint: "MarbellaVice" },
+                { word: "Revenant", hint: "Gimnasio" },
+                { word: "Folagor", hint: "Pokémon" },
+                { word: "Staxx", hint: "GTA" },
+                { word: "Agustin51", hint: "Fortnite" },
+                { word: "Karchez", hint: "Ferrari" },
+                { word: "Alek", hint: "TikTok" },
+                { word: "Goncho", hint: "Stream" },
+                { word: "Bijin", hint: "Clips" },
+                { word: "Plex", hint: "Twitch" },
+                { word: "Ampeter", hint: "Vice" },
+                { word: "Mora", hint: "Remix" },
+                { word: "Feid", hint: "Verde" },
+                { word: "Nicki Nicole", hint: "Wapo" },
+                { word: "Don Patricio", hint: "Contando lunares" },
+                { word: "Belén Aguilera", hint: "Tirando de carro" },
+                { word: "Samantha Hudson", hint: "Orgullo" },
+                { word: "Alizzz", hint: "Producción" },
+                { word: "Cano", hint: "Bulerías" },
+                { word: "Zzoilo", hint: "Mon Amour" },
+                { word: "Berta Vázquez", hint: "Palmeras" },
+                { word: "Jaime Xtra", hint: "Influencer" },
+                { word: "Andrés Velencoso", hint: "Modelo" },
+                { word: "Álvaro Mel", hint: "Érase una vez..." },
+                { word: "Itzan Escamilla", hint: "Samuel" },
+                { word: "Jenni Hermoso", hint: "Selección" },
+                { word: "Rocío Osorno", hint: "Moda" },
+                { word: "Jessica Goicoechea", hint: "Modelos" },
+                { word: "Jonan Wiergo", hint: "Vlogs" },
+                { word: "Pablo G Show", hint: "Sketches" },
+                { word: "Samantha Hudson", hint: "Performance" },
+                { word: "Pablo Motos", hint: "Hormiga" },
+                { word: "Santiago Segura", hint: "Torrente" },
+                { word: "Pedro Almodóvar", hint: "Tacones" },
+                { word: "Álex de la Iglesia", hint: "Bestia" },
+                { word: "J.A. Bayona", hint: "Nieve" },
+                { word: "Luis Tosar", hint: "Cejas" },
+                { word: "Antonio de la Torre", hint: "Papeles" },
+                { word: "Belén Rueda", hint: "Orfanato" },
+                { word: "Maribel Verdú", hint: "Laberinto" },
+                { word: "Paco León", hint: "Luisma" },
+                { word: "Carmen Machi", hint: "Aída" },
+                { word: "José Mota", hint: "Vieja" }
+            ],
+            "Comida y Bebida": [
+                { word: "Pizza", hint: "Reparto" }, { word: "Sushi", hint: "Wasabi" },
+                { word: "Hamburguesa", hint: "Parrilla" }, { word: "Tacos", hint: "Martes" },
+                { word: "Paella", hint: "Azafrán" }, { word: "Pasta", hint: "Al dente" },
+                { word: "Perrito Caliente (Hot Dog)", hint: "Béisbol" }, { word: "Palomitas", hint: "Butaca" },
+                { word: "Chocolate", hint: "Cacao" }, { word: "Café", hint: "Despertar" },
+                { word: "Té", hint: "Infusión" }, { word: "Vino", hint: "Corcho" },
+                { word: "Cerveza", hint: "Espuma" }, { word: "Agua", hint: "Sed" },
+                { word: "Leche", hint: "Calcio" }, { word: "Pan", hint: "Levadura" },
+                { word: "Queso", hint: "Ratón" }, { word: "Ensalada", hint: "Lechuga" },
+                { word: "Sopa", hint: "Cuchara" }, { word: "Huevo", hint: "Cáscara" },
+                { word: "Manzana", hint: "Newton" }, { word: "Plátano (Banana)", hint: "Amarillo" },
+                { word: "Naranja", hint: "Zumo" }, { word: "Fresa", hint: "Nata" },
+                { word: "Uvas", hint: "Campanadas" }, { word: "Limón", hint: "Ácido" },
+                { word: "Sandía", hint: "Verano" }, { word: "Helado", hint: "Cucurucho" },
+                { word: "Tarta (Pastel)", hint: "Cumpleaños" }, { word: "Galletas", hint: "Chispas" },
+                { word: "Miel", hint: "Abeja" }, { word: "Arroz", hint: "Grano" },
+                { word: "Pollo", hint: "Asado" }, { word: "Ternera (Carne de res)", hint: "Filete" },
+                { word: "Pescado", hint: "Escamas" }, { word: "Patatas Fritas", hint: "Ketchup" },
+                { word: "Kebab", hint: "Giratorio" }, { word: "Croquetas", hint: "Bechamel" },
+                { word: "Jamón", hint: "Cerdo" }, { word: "Gazpacho", hint: "Frío" },
+                { word: "Tortilla (Española)", hint: "Patata" }, { word: "Guacamole", hint: "Aguacate" },
+                { word: "Anchoas", hint: "Salado" }, { word: "Aceite de Oliva", hint: "Mediterráneo" },
+                { word: "Vinagre", hint: "Ensalada" }, { word: "Sal", hint: "Mar" },
+                { word: "Pimienta", hint: "Molinillo" }, { word: "Whisky", hint: "Escocia" },
+                { word: "Ron", hint: "Pirata" }, { word: "Tequila", hint: "Chupito" },
+                { word: "Vodka", hint: "Rusia" }, { word: "Donut", hint: "Agujero" },
+                { word: "Cereales", hint: "Desayuno" }, { word: "Yogur", hint: "Lácteo" },
+                { word: "Mantequilla", hint: "Tostada" }, { word: "Lentejas", hint: "Hierro" },
+                { word: "Garbanzos", hint: "Cocido" }, { word: "Chicle", hint: "Globo" },
+                { word: "Caramelo", hint: "Dulce" }, { word: "Pipas (Semillas)", hint: "Cáscara" }
+            ],
+            "Animales": [
+                { word: "Perro", hint: "Correa" }, { word: "Gato", hint: "Bigotes" },
+                { word: "Elefante", hint: "Memoria" }, { word: "León", hint: "Melena" },
+                { word: "Tigre", hint: "Rayas" }, { word: "Jirafa", hint: "Cuello" },
+                { word: "Mono", hint: "Plátano" }, { word: "Oso", hint: "Hibernar" },
+                { word: "Lobo", hint: "Manada" }, { word: "Zorro", hint: "Astucia" },
+                { word: "Caballo", hint: "Galopar" }, { word: "Vaca", hint: "Mu" },
+                { word: "Cerdo", hint: "Barro" }, { word: "Oveja", hint: "Lana" },
+                { word: "Pato", hint: "Estanque" }, { word: "Gallina", hint: "Huevo" },
+                { word: "Pingüino", hint: "Hielo" }, { word: "Delfín", hint: "Inteligencia" },
+                { word: "Tiburón", hint: "Aleta" }, { word: "Ballena", hint: "Gigante" },
+                { word: "Pulpo", hint: "Tentáculos" }, { word: "Cangrejo", hint: "Pinzas" },
+                { word: "Rana", hint: "Charca" }, { word: "Serpiente", hint: "Veneno" },
+                { word: "Cocodrilo", hint: "Pantano" }, { word: "Tortuga", hint: "Caparazón" },
+                { word: "Águila", hint: "Vista" }, { word: "Búho", hint: "Noche" },
+                { word: "Loro", hint: "Repetir" }, { word: "Paloma", hint: "Paz" },
+                { word: "Murciélago", hint: "Cueva" }, { word: "Araña", hint: "Telaraña" },
+                { word: "Hormiga", hint: "Colonia" }, { word: "Abeja", hint: "Miel" },
+                { word: "Mariposa", hint: "Oruga" }, { word: "Ratón", hint: "Queso" },
+                { word: "Conejo", hint: "Zanahoria" }, { word: "Camello", hint: "Joroba" },
+                { word: "Cebra", hint: "Blanco y negro" }, { word: "Koala", hint: "Eucalipto" },
+                { word: "Canguro", hint: "Bolsa" }, { word: "Rinoceronte", hint: "Cuerno" },
+                { word: "Hipopótamo", hint: "Río" }, { word: "Panda", hint: "Bambú" },
+                { word: "Pavo Real", hint: "Plumas" }, { word: "Colibrí", hint: "Rápido" },
+                { word: "Escorpión", hint: "Aguijón" }, { word: "Perezoso (Animal)", hint: "Lento" },
+                { word: "Medusa", hint: "Picadura" }, { word: "Estrella de Mar", hint: "Cinco puntas" },
+                { word: "Hámster", hint: "Rueda" }, { word: "Ciervo", hint: "Cornamenta" },
+                { word: "Ardilla", hint: "Nuez" }, { word: "Suricata", hint: "Vigía" },
+                { word: "Flamenco", hint: "Rosa" }, { word: "Gorila", hint: "Pecho" },
+                { word: "Ornitorrinco", hint: "Pico" }, { word: "T-Rex", hint: "Extinto" },
+                { word: "Unicornio", hint: "Mito" }, { word: "Dragón", hint: "Fuego" },
+                { word: "Pez Payaso", hint: "Anémona" }, { word: "Guepardo (Chita)", hint: "Velocidad" },
+                { word: "Hiena", hint: "Risa" }, { word: "Castor", hint: "Presa" },
+                { word: "Morsa", hint: "Colmillos" }, { word: "Foca", hint: "Aplauso" },
+                { word: "Buitre", hint: "Carroña" }
+            ],
+            "Marcas y Famosos (Internacional)": [
+                { word: "Apple", hint: "Garaje" }, { word: "Google", hint: "Verbo" },
+                { word: "Amazon", hint: "Río" }, { word: "Coca-Cola", hint: "Atlanta" },
+                { word: "McDonald's", hint: "Arcos" }, { word: "Nike", hint: "Victoria" },
+                { word: "Adidas", hint: "Tres rayas" }, { word: "IKEA", hint: "Llave Allen" },
+                { word: "LEGO", hint: "Pie" }, { word: "Starbucks", hint: "Sirena" },
+                { word: "Microsoft", hint: "Ventana" }, { word: "Facebook (Meta)", hint: "Me gusta" },
+                { word: "Netflix", hint: "Maratón" }, { word: "Disney", hint: "Castillo" },
+                { word: "Toyota", hint: "Híbrido" }, { word: "Ferrari", hint: "Rojo" },
+                { word: "Rolex", hint: "Corona" }, { word: "Zara", hint: "Ropa" },
+                { word: "Samsung", hint: "Galaxia" }, { word: "PlayStation", hint: "Equis" },
+                { word: "Xbox", hint: "Verde" }, { word: "Nintendo", hint: "Fontanero" },
+                { word: "Lionel Messi", hint: "Rosario" }, { word: "Cristiano Ronaldo", hint: "Madeira" },
+                { word: "Michael Jordan", hint: "Béisbol" }, { word: "LeBron James", hint: "Rey" },
+                { word: "Usain Bolt", hint: "Rayo" }, { word: "Roger Federer", hint: "Suizo" },
+                { word: "Serena Williams", hint: "Compton" }, { word: "Simone Biles", hint: "Cabra" },
+                { word: "Muhammad Ali", hint: "Flotar" }, { word: "Tom Brady", hint: "Anillos" },
+                { word: "Michael Phelps", hint: "Olímpico" }, { word: "Taylor Swift", hint: "Eras" },
+                { word: "Bad Bunny", hint: "Conejo" }, { word: "Shakira", hint: "Caderas" },
+                { word: "Leonardo DiCaprio", hint: "Oscar" }, { word: "Tom Hanks", hint: "Náufrago" },
+                { word: "Keanu Reeves", hint: "Pastilla" }, { word: "Dwayne 'The Rock' Johnson", hint: "Ceja" },
+                { word: "Margot Robbie", hint: "Rosa" }, { word: "Scarlett Johansson", hint: "Viuda" },
+                { word: "Will Smith", hint: "Filadelfia" }, { word: "Angelina Jolie", hint: "Labios" },
+                { word: "Brad Pitt", hint: "Club" }, { word: "Johnny Depp", hint: "Pirata" },
+                { word: "Jennifer Aniston", hint: "Amigos" }, { word: "Beyoncé", hint: "Colmena" },
+                { word: "Michael Jackson", hint: "Guante" }, { word: "Madonna", hint: "Ambición" },
+                { word: "Freddie Mercury", hint: "Bigote" }, { word: "Elvis Presley", hint: "Tupé" },
+                { word: "The Beatles", hint: "Liverpool" }, { word: "Albert Einstein", hint: "Relatividad" },
+                { word: "Stephen Hawking", hint: "Silla" }, { word: "Elon Musk", hint: "Marte" },
+                { word: "Bill Gates", hint: "Fundación" }, { word: "Jeff Bezos", hint: "Risa" },
+                { word: "Papa Francisco", hint: "Argentino" }, { word: "Reina Isabel II", hint: "Corgis" }
+            ],
+            "Estrellas de Cine": [
+                { word: "Robert De Niro", hint: "Taxista" },
+                { word: "Meryl Streep", hint: "Diablo" },
+                { word: "Steven Spielberg", hint: "Tiburón" },
+                { word: "Quentin Tarantino", hint: "Pies" },
+                { word: "Christopher Nolan", hint: "Trompo" },
+                { word: "Martin Scorsese", hint: "Cejas" },
+                { word: "Julia Roberts", hint: "Mujer" },
+                { word: "Tom Cruise", hint: "Misión" },
+                { word: "Harrison Ford", hint: "Látigo" },
+                { word: "Morgan Freeman", hint: "Voz" },
+                { word: "Al Pacino", hint: "Cicatriz" },
+                { word: "Natalie Portman", hint: "Cisne" },
+                { word: "Emma Stone", hint: "La La" },
+                { word: "Ryan Gosling", hint: "Conducir" },
+                { word: "Heath Ledger", hint: "Maquillaje" },
+                { word: "Joaquin Phoenix", hint: "Risa" },
+                { word: "Christian Bale", hint: "Cambio" },
+                { word: "Cillian Murphy", hint: "Ojos" },
+                { word: "Zendaya", hint: "Araña" },
+                { word: "Timothée Chalamet", hint: "Arena" },
+                { word: "Pedro Pascal", hint: "Camino" },
+                { word: "Viola Davis", hint: "Llorar" },
+                { word: "Cate Blanchett", hint: "Elfo" },
+                { word: "Anthony Hopkins", hint: "Cena" },
+                { word: "Samuel L. Jackson", hint: "Palabrota" },
+                { word: "Will Smith", hint: "Bofetada" },
+                { word: "Anne Hathaway", hint: "Princesa" },
+                { word: "Daniel Radcliffe", hint: "Gafas" },
+                { word: "Jennifer Lawrence", hint: "Sinsajo" },
+                { word: "Robert Downey Jr.", hint: "Hierro" }
+            ],
+            "Películas y Series": [
+                { word: "Titanic", hint: "Témpano" }, { word: "Harry Potter", hint: "Andén" },
+                { word: "Star Wars", hint: "Fuerza" }, { word: "El Señor de los Anillos", hint: "Comarca" },
+                { word: "Jurassic Park", hint: "Mosquito" }, { word: "Matrix", hint: "Cuchara" },
+                { word: "El Padrino", hint: "Oferta" }, { word: "Forrest Gump", hint: "Bombones" },
+                { word: "Shrek", hint: "Cebolla" }, { word: "El Rey León", hint: "Ciclo" },
+                { word: "Toy Story", hint: "Serpiente" }, { word: "Buscando a Nemo", hint: "Dirección" },
+                { word: "Pulp Fiction", hint: "Maletín" }, { word: "Terminator", hint: "Volveré" },
+                { word: "Volver al Futuro", hint: "Condensador" }, { word: "Indiana Jones", hint: "Látigo" },
+                { word: "E.T.", hint: "Teléfono" }, { word: "Psicosis", hint: "Ducha" },
+                { word: "El Resplandor", hint: "Hacha" }, { word: "Batman (El Caballero Oscuro)", hint: "Joker" },
+                { word: "Vengadores (Avengers)", hint: "Gemas" }, { word: "Spider-Man", hint: "Responsabilidad" },
+                { word: "Superman", hint: "Criptonita" }, { word: "Frozen", hint: "Muñeco de nieve" },
+                { word: "Moana (Vaiana)", hint: "Océano" }, { word: "Coco", hint: "Guitarra" },
+                { word: "Parásitos", hint: "Sótano" }, { word: "Joker", hint: "Escaleras" },
+                { word: "Barbie", hint: "Rosa" }, { word: "Oppenheimer", hint: "Bomba" },
+                { word: "Friends", hint: "Sofá" }, { word: "Juego de Tronos", hint: "Invierno" },
+                { word: "Breaking Bad", hint: "Autocaravana" }, { word: "Stranger Things", hint: "Luces" },
+                { word: "La Casa de Papel", hint: "Máscara" }, { word: "El Juego del Calamar", hint: "Luz verde" },
+                { word: "The Walking Dead", hint: "Ballesta" }, { word: "Los Simpsons", hint: "Amarillo" },
+                { word: "Pokémon", hint: "Atrapar" },
+                { word: "Inception (Origen)", hint: "Sueño" }, { word: "Interstellar", hint: "Reloj" },
+                { word: "Gladiator", hint: "Arena" }, { word: "Braveheart", hint: "Libertad" },
+                { word: "The Shawshank Redemption", hint: "Túnel" }, { word: "Goodfellas", hint: "Mafia" },
+                { word: "Seven", hint: "Caja" }, { word: "Fight Club", hint: "Reglas" },
+                { word: "Kill Bill", hint: "Espada" }, { word: "Blade Runner", hint: "Lágrimas" },
+                { word: "Alien", hint: "Pasajero" }, { word: "Predator", hint: "Selva" },
+                { word: "Die Hard (Jungla)", hint: "Conducto" }, { word: "Jaws (Tiburón)", hint: "Barco" },
+                { word: "Rocky", hint: "Escaleras" }, { word: "Rambo", hint: "Cuchillo" },
+                { word: "Scream", hint: "Máscara" }, { word: "Halloween", hint: "Cuchillo" },
+                { word: "Vertigo", hint: "Espiral" }, { word: "2001: Odisea Espacial", hint: "Monolito" },
+                { word: "La Naranja Mecánica", hint: "Ojo" }, { word: "El viaje de Chihiro", hint: "Baños" },
+                { word: "Your Name", hint: "Cometa" }, { word: "Soul", hint: "Piano" },
+                { word: "Inside Out (Del revés)", hint: "Bola" }, { word: "Up", hint: "Globos" },
+                { word: "Wall-E", hint: "Basura" }, { word: "Ratatouille", hint: "Rata" },
+                { word: "Succession", hint: "Familia" }, { word: "The Bear", hint: "Chef" },
+                { word: "The Last of Us", hint: "Hongo" }, { word: "Better Call Saul", hint: "Abogado" },
+                { word: "The Boys", hint: "Leche" }, { word: "Black Mirror", hint: "Pantalla" },
+                { word: "Chernobyl", hint: "Núcleo" }, { word: "Peaky Blinders", hint: "Gorra" },
+                { word: "The Office", hint: "Papel" }, { word: "The Mandalorian", hint: "Bebé" },
+                { word: "Euphoria", hint: "Purpurina" }, { word: "Narcos", hint: "Plata" },
+                { word: "Elite", hint: "Uniforme" }, { word: "The Crown", hint: "Corona" }
+            ],
+            "Países y Ciudades": [
+                { word: "España", hint: "Tapas" }, { word: "Italia", hint: "Bota" },
+                { word: "Francia", hint: "Torre" }, { word: "Alemania", hint: "Muro" },
+                { word: "Reino Unido", hint: "Té" }, { word: "Estados Unidos", hint: "Cincuenta" },
+                { word: "México", hint: "Pirámides" }, { word: "Brasil", hint: "Samba" },
+                { word: "Argentina", hint: "Tango" }, { word: "Japón", hint: "Sol naciente" },
+                { word: "China", hint: "Muralla" }, { word: "India", hint: "Bollywood" },
+                { word: "Rusia", hint: "Frío" }, { word: "Australia", hint: "Canguro" },
+                { word: "Egipto", hint: "Faraón" }, { word: "Canadá", hint: "Arce" },
+                { word: "Grecia", hint: "Dioses" }, { word: "Suiza", hint: "Neutral" },
+                { word: "Países Bajos (Holanda)", hint: "Tulipanes" }, { word: "Marruecos", hint: "Desierto" },
+                { word: "Sudáfrica", hint: "Mandela" }, { word: "Colombia", hint: "Café" },
+                { word: "Perú", hint: "Machu Picchu" }, { word: "Chile", hint: "Largo" },
+                { word: "Cuba", hint: "Puros" }, { word: "Tailandia", hint: "Elefante" },
+                { word: "Turquía", hint: "Estambul" }, { word: "Portugal", hint: "Fado" },
+                { word: "Irlanda", hint: "Trébol" }, { word: "Noruega", hint: "Fiordos" },
+                { word: "Suecia", hint: "Vikingos" }, { word: "Finlandia", hint: "Sauna" },
+                { word: "Corea del Sur", hint: "K-Pop" }, { word: "Nueva Zelanda", hint: "Kiwi" },
+                { word: "Arabia Saudita", hint: "Petróleo" }, { word: "Islandia", hint: "Volcán" },
+                { word: "París", hint: "Amor" }, { word: "Roma", hint: "Coliseo" },
+                { word: "Londres", hint: "Niebla" }, { word: "Nueva York", hint: "Manzana" },
+                { word: "Tokio", hint: "Cruce" }, { word: "El Cairo", hint: "Pirámides" },
+                { word: "Sídney", hint: "Ópera" }, { word: "Río de Janeiro", hint: "Cristo" },
+                { word: "Venecia", hint: "Góndola" }, { word: "Barcelona", hint: "Mosaico" },
+                { word: "Ámsterdam", hint: "Canales" }, { word: "Las Vegas", hint: "Casino" },
+                { word: "Dubái", hint: "Lujo" }, { word: "Jerusalén", hint: "Sagrado" },
+                { word: "Moscú", hint: "Kremlin" }
+            ],
+            "Objetos y Conceptos": [
+                { word: "Teléfono", hint: "Llamada" }, { word: "Cama", hint: "Sueño" },
+                { word: "Silla", hint: "Sentarse" }, { word: "Mesa", hint: "Comida" },
+                { word: "Coche (Auto)", hint: "Ruedas" }, { word: "Avión", hint: "Volar" },
+                { word: "Barco", hint: "Mar" }, { word: "Tren", hint: "Vías" },
+                { word: "Bicicleta", hint: "Pedales" }, { word: "Libro", hint: "Páginas" },
+                { word: "Reloj", hint: "Tiempo" }, { word: "Gafas (Lentes)", hint: "Ver" },
+                { word: "Zapatos", hint: "Pies" }, { word: "Llave", hint: "Cerradura" },
+                { word: "Dinero", hint: "Pagar" }, { word: "Televisión", hint: "Pantalla" },
+                { word: "Ordenador (Computadora)", hint: "Teclado" }, { word: "Cámara (Fotos)", hint: "Flash" },
+                { word: "Espejo", hint: "Reflejo" }, { word: "Paraguas", hint: "Lluvia" },
+                { word: "Guitarra", hint: "Cuerdas" }, { word: "Piano", hint: "Teclas" },
+                { word: "Cuchillo", hint: "Cortar" }, { word: "Tenedor", hint: "Pinchar" },
+                { word: "Cuchara", hint: "Sopa" }, { word: "Plato", hint: "Comida" },
+                { word: "Vaso", hint: "Beber" }, { word: "Botella", hint: "Líquido" },
+                { word: "Sol", hint: "Día" }, { word: "Luna", hint: "Noche" },
+                { word: "Estrella", hint: "Cielo" }, { word: "Nube", hint: "Lluvia" },
+                { word: "Árbol", hint: "Hojas" }, { word: "Flor", hint: "Pétalos" },
+                { word: "Río", hint: "Agua" }, { word: "Montaña", hint: "Cima" },
+                { word: "Mar", hint: "Olas" }, { word: "Fuego", hint: "Caliente" },
+                { word: "Fuego", hint: "Caliente" }, { word: "Hielo", hint: "Frío" },
+                { word: "Amor", hint: "Corazón" }, { word: "Miedo", hint: "Oscuridad" },
+                { word: "Felicidad", hint: "Sonrisa" }, { word: "Tristeza", hint: "Lágrima" }, { word: "Guerra", hint: "Batalla" },
+                { word: "Paz", hint: "Paloma" }, { word: "Música", hint: "Sonido" },
+                { word: "Arte", hint: "Pintura" }, { word: "Deporte", hint: "Juego" },
+                { word: "Ciencia", hint: "Experimento" }, { word: "Historia", hint: "Pasado" },
+                { word: "Futuro", hint: "Mañana" }, { word: "Matemáticas", hint: "Números" },
+                { word: "Idioma", hint: "Palabras" }, { word: "Hospital", hint: "Enfermo" },
+                { word: "Escuela", hint: "Estudiar" }, { word: "Casa", hint: "Hogar" },
+                { word: "Puerta", hint: "Entrar" }, { word: "Ventana", hint: "Mirar" },
+                { word: "Escalera", hint: "Subir" }, { word: "Luz", hint: "Bombilla" },
+                { word: "Oscuridad", hint: "Noche" }, { word: "Rojo", hint: "Pasión" },
+                { word: "Azul", hint: "Cielo" }, { word: "Verde", hint: "Naturaleza" },
+                { word: "Amarillo", hint: "Sol" }, { word: "Blanco", hint: "Nieve" },
+                { word: "Negro", hint: "Noche" }, { word: "Navidad", hint: "Regalos" },
+                { word: "Cumpleaños", hint: "Tarta" }, { word: "Boda", hint: "Anillo" },
+                { word: "Vacaciones", hint: "Viaje" }, { word: "Trabajo", hint: "Oficina" },
+                { word: "Verano", hint: "Calor" }, { word: "Invierno", hint: "Frío" },
+                { word: "Fantasma", hint: "Sábana" }, { word: "Vampiro", hint: "Ajo" },
+                { word: "Zombi", hint: "Cerebro" }, { word: "Alien (Extraterrestre)", hint: "Platillo" },
+                { word: "Superhéroe", hint: "Capa" }, { word: "Villano", hint: "Malvado" },
+                { word: "Magia", hint: "Varita" }, { word: "Espada", hint: "Caballero" },
+                { word: "Escudo", hint: "Protección" }, { word: "Corona", hint: "Rey" },
+                { word: "Castillo", hint: "Rey" }, { word: "Isla", hint: "Desierta" },
+                { word: "Desierto", hint: "Arena" }, { word: "Selva (Jungla)", hint: "Humedad" },
+                { word: "Volcán", hint: "Lava" }, { word: "Puente", hint: "Cruzar" },
+                { word: "Carretera", hint: "Asfalto" }, { word: "Nieve", hint: "Frío" },
+                { word: "Viento", hint: "Soplar" }, { word: "Tormenta", hint: "Trueno" },
+                { word: "Arcoíris", hint: "Colores" }
+            ]
+        };
+
+        // --- ESTADO DEL JUEGO ---
+        let players = [];
+        let impostorIndexes = [];
+        let selectedCategory = "";
+        let selectedWordObj = null; // Guardará { word: "...", hint: "..." }
+        let currentPlayerIndex = 0;
+        let impostorSeesClue = true;
+        let allImpostorModeActive = false; // Para saber si la ronda troll se activó
+        let selectedCategories = []; // Para multi-select
+        let startingPlayer = ""; // NUEVO: Para guardar quién empieza
+
+        // --- ELEMENTOS DEL DOM ---
+        const screens = {
+            intro: document.getElementById('introScreen'),
+            setup: document.getElementById('setupScreen'),
+            passPhone: document.getElementById('passPhoneScreen'),
+            // role: (Eliminada, fusionada con passPhone)
+            gameplay: document.getElementById('gameplayScreen'),
+            reveal: document.getElementById('revealScreen')
+        };
+        
+        const playerListDiv = document.getElementById('playerList');
+        const addPlayerBtn = document.getElementById('addPlayerBtn');
+        const removePlayerBtn = document.getElementById('removePlayerBtn');
+        const impostorCountSelect = document.getElementById('impostorCount');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // --- Elementos Dropdown ---
+        const categoryMultiSelectButton = document.getElementById('categoryMultiSelectButton');
+        const categoryButtonText = document.getElementById('categoryButtonText');
+        const categoryDropdownMenu = document.getElementById('categoryDropdownMenu');
+        const categoryCheckboxList = document.getElementById('categoryCheckboxList');
+        // --- Fin Elementos Dropdown ---
+        
+        // --- Elementos Toggle ---
+        const toggleClue = document.getElementById('toggleClue');
+        const toggleTroll = document.getElementById('toggleTroll');
+        const toggleTrollPercentContainer = document.getElementById('toggleTrollPercentContainer');
+        const trollPercentInput = document.getElementById('trollPercent');
+        // --- Fin Elementos Toggle ---
+
+        // --- Elementos PANTALLA DE ROL FUSIONADA ---
+        const currentPlayerName = document.getElementById('currentPlayerName');
+        const roleInfo = document.getElementById('roleInfo');
+        const roleCard = document.getElementById('roleCard'); // Tarjeta de la pantalla passPhone
+        const nextPlayerBtn = document.getElementById('nextPlayerBtn');
+        const holdToRevealBtn = document.getElementById('holdToRevealBtn');
+        // --- Fin Elementos PANTALLA DE ROL FUSIONADA ---
+
+        const gameCategory = document.getElementById('gameCategory');
+        const gamePlayerList = document.getElementById('gamePlayerList');
+        const endGameBtn = document.getElementById('endGameBtn');
+
+        const revealWord = document.getElementById('revealWord');
+        const revealImpostors = document.getElementById('revealImpostors');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
+        // --- ELEMENTOS DE AUDIO ---
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSound = document.getElementById('clickSound');
+        bgMusic.volume = 0.4; // Volumen suave para la música de fondo
+
+        // Función para reproducir el sonido de clic
+        function playClickSound() {
+            clickSound.currentTime = 0;
+            clickSound.play().catch(e => console.log("Error al reproducir sonido:", e));
+        }
+
+        // Función para iniciar la música de fondo (necesita interacción del usuario)
+        function startBackgroundMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(e => console.log("La música de fondo espera interacción:", e));
+            }
+        }
+
+        // --- LÓGICA DE NAVEGACIÓN ---
+        function showScreen(screenId) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            if (screens[screenId]) {
+                screens[screenId].classList.remove('hidden');
+            }
+        }
+
+        // --- LÓGICA DE CONFIGURACIÓN ---
+        
+        // Cargar categorías en el multi-select
+        function loadCategories() {
+            categoryCheckboxList.innerHTML = ''; // Limpiar
+            Object.keys(wordDatabase).forEach(category => {
+                const li = document.createElement('li');
+                const label = document.createElement('label');
+                const checkbox = document.createElement('input');
+                
+                checkbox.type = 'checkbox';
+                checkbox.value = category;
+                checkbox.checked = true; // Por defecto marcadas
+                
+                label.appendChild(checkbox);
+                label.appendChild(document.createTextNode(` ${category}`));
+                
+                li.appendChild(label);
+                categoryCheckboxList.appendChild(li);
+            });
+            updateSelectedCategories(); // Actualizar estado inicial
+        }
+
+        // Actualizar las categorías seleccionadas
+        function updateSelectedCategories() {
+            selectedCategories = Array.from(categoryCheckboxList.querySelectorAll('input:checked')).map(cb => cb.value);
+            
+            if (selectedCategories.length === 0) {
+                categoryButtonText.textContent = "Seleccionar categorías...";
+            } else if (selectedCategories.length === 1) {
+                categoryButtonText.textContent = selectedCategories[0];
+            } else if (selectedCategories.length === Object.keys(wordDatabase).length) {
+                categoryButtonText.textContent = "Todas las categorías";
+            } else {
+                categoryButtonText.textContent = `${selectedCategories.length} categorías seleccionadas`;
+            }
+        }
+
+        // Seleccionar/Deseleccionar todas
+        function setAllCategories(checked) {
+            categoryCheckboxList.querySelectorAll('input').forEach(cb => {
+                cb.checked = checked;
+            });
+            updateSelectedCategories();
+        }
+
+        // Añadir un nuevo input de jugador
+        function addPlayerInput() {
+            const playerCount = playerListDiv.children.length;
+            const newPlayerInput = document.createElement('input');
+            newPlayerInput.type = 'text';
+            newPlayerInput.placeholder = `Jugador ${playerCount + 1}`;
+            newPlayerInput.className = 'player-input'; // Usa la clase CSS
+            playerListDiv.appendChild(newPlayerInput);
+            updatePlayerButtons();
+        }
+
+        // Quitar el último input de jugador
+        function removePlayerInput() {
+            if (playerListDiv.children.length > 3) {
+                playerListDiv.removeChild(playerListDiv.lastChild);
+            }
+            updatePlayerButtons();
+        }
+
+        // Actualizar visibilidad de botones y opciones de impostor
+        function updatePlayerButtons() {
+            const playerCount = playerListDiv.children.length;
+            
+            // Mostrar/ocultar botón de quitar
+            removePlayerBtn.classList.toggle('hidden', playerCount <= 3);
+
+            // Actualizar opciones de impostores
+            const option2Impostors = impostorCountSelect.querySelector('option[value="2"]');
+            if (playerCount < 5) {
+                option2Impostors.disabled = true;
+                if (impostorCountSelect.value === "2") {
+                    impostorCountSelect.value = "1";
+                }
+            } else {
+                option2Impostors.disabled = false;
+            }
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+
+        // Iniciar el juego
+        function startGame() {
+            // 1. Validar y coger jugadores
+            // Ahora rellena nombres vacíos
+            players = Array.from(playerListDiv.children)
+                .map((input, index) => {
+                    const name = input.value.trim();
+                    return name.length > 0 ? name : `Jugador ${index + 1}`;
+                });
+
+            if (players.length < 3) {
+                errorMsg.textContent = "Necesitas al menos 3 jugadores.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            // 1.5 Validar categorías
+            if (selectedCategories.length === 0) {
+                errorMsg.textContent = "Debes seleccionar al menos una categoría.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            // NUEVO: Seleccionar jugador inicial
+            startingPlayer = players[Math.floor(Math.random() * players.length)];
+
+            // 2. Configurar categoría y palabra
+            // Crear una "bolsa" de todas las palabras de las categorías seleccionadas
+            const wordPool = [];
+            selectedCategories.forEach(categoryName => {
+                wordDatabase[categoryName].forEach(wordObj => {
+                    wordPool.push({
+                        ...wordObj,
+                        category: categoryName // Guardamos la categoría original
+                    });
+                });
+            });
+
+            if (wordPool.length === 0) {
+                errorMsg.textContent = "Las categorías seleccionadas no tienen palabras.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Seleccionar una palabra al azar de la bolsa
+            selectedWordObj = wordPool[Math.floor(Math.random() * wordPool.length)];
+            selectedCategory = selectedWordObj.category; // La categoría de la palabra elegida
+
+
+            // 3. Asignar impostores
+            allImpostorModeActive = false; // Reseteamos el modo troll
+            impostorSeesClue = toggleClue.checked; // Guardar estado del toggle
+            const impostorCount = parseInt(impostorCountSelect.value);
+            impostorIndexes = [];
+
+            // Lógica de Modo Troll
+            const trollModeEnabled = toggleTroll.checked;
+            const trollPercent = parseInt(trollPercentInput.value) || 0;
+            if (trollModeEnabled && trollPercent > 0 && Math.random() < (trollPercent / 100)) {
+                allImpostorModeActive = true;
+                // Todos los jugadores son impostores
+                impostorIndexes = players.map((_, index) => index);
+            } else {
+                // Modo de juego normal
+                while (impostorIndexes.length < impostorCount) {
+                    const randomIndex = Math.floor(Math.random() * players.length);
+                    if (!impostorIndexes.includes(randomIndex)) {
+                        impostorIndexes.push(randomIndex);
+                    }
+                }
+            }
+
+            // 4. Iniciar el ciclo de "pasar el móvil"
+            currentPlayerIndex = 0;
+            showPassPhoneScreen(); // Empezar con el primer jugador
+        }
+
+        // Mostrar pantalla de "Pasar el móvil" Y PREPARAR EL ROL
+        function showPassPhoneScreen() {
+            // Mostrar el nombre del jugador
+            currentPlayerName.textContent = players[currentPlayerIndex];
+            
+            // Preparar el rol
+            const isImpostor = impostorIndexes.includes(currentPlayerIndex);
+            
+            // Limpiar clases de borde antes de añadir la correcta
+            roleCard.classList.remove('role-card-group', 'role-card-impostor');
+            // AÑADIR BORDE NEUTRO
+            roleCard.classList.add('role-card-neutral');
+
+            if (isImpostor) {
+                let hintToShow = ""; // Variable para guardar la pista
+                
+                if (impostorSeesClue) {
+                    if (allImpostorModeActive) {
+                        // MODO TROLL: Todos impostores, pistas diferentes
+                        const categoryWords = wordDatabase[selectedCategory];
+                        let randomHintObj = selectedWordObj;
+                        
+                        // Asegurarse de que no es la misma palabra/pista (si es posible)
+                        if (categoryWords.length > 1) {
+                            let attempts = 0;
+                            while (randomHintObj.hint === selectedWordObj.hint && attempts < 10) {
+                                randomHintObj = categoryWords[Math.floor(Math.random() * categoryWords.length)];
+                                attempts++;
+                            }
+                        }
+                        hintToShow = randomHintObj.hint;
+                        
+                        // El primer impostor (arbitrario, index 0) ve la pista original
+                        if (impostorIndexes.indexOf(currentPlayerIndex) === 0) {
+                            hintToShow = selectedWordObj.hint;
+                        }
+                        
+                    } else {
+                        // MODO NORMAL: El impostor ve la pista
+                        hintToShow = selectedWordObj.hint;
+                    }
+                }
+
+                // Construir el HTML del rol
+                let roleHTML = `
+                    <h3 class="text-3xl font-bold text-red-400">¡Eres el</h3>
+                    <p class="text-7xl font-extrabold text-red-500 my-8">IMPOSTOR!</p>
+                `;
+                
+                if (hintToShow) {
+                    roleHTML += `
+                        <p class="text-xl mt-4 text-gray-300">Tu pista es:</p>
+                        <p class="text-5xl font-bold text-gray-100 my-6">${hintToShow}</p>
+                    `;
+                } else {
+                    roleHTML += `
+                        <p class="text-lg text-gray-400 mt-6">¡No tienes pista! Disimula.</p>
+                    `;
+                }
+                
+                roleInfo.innerHTML = roleHTML;
+                // ¡YA NO SE AÑADE EL BORDE AQUÍ!
+                
+            } else {
+                // ROL: GRUPO
+                roleInfo.innerHTML = `
+                    <h3 class="text-3xl font-bold text-green-400">Eres del GRUPO</h3>
+                    <p class="text-xl mt-4 text-gray-300">La palabra secreta es:</p>
+                    <p class="text-7xl font-extrabold text-green-500 my-8">${selectedWordObj.word}</p>
+                `;
+                // ¡YA NO SE AÑADE EL BORDE AQUÍ!
+            }
+
+            // Asegurarse de que el rol esté oculto y el botón de "mantener" visible
+            roleInfo.classList.add('hidden');
+            holdToRevealBtn.classList.remove('hidden');
+
+            // Mostrar la pantalla
+            showScreen('passPhone');
+        }
+
+        // Funciones para revelar y ocultar el rol (al mantener)
+        // ESTA ES LA LÓGICA CORREGIDA
+        function revealRole() {
+            roleInfo.classList.remove('hidden');
+            holdToRevealBtn.classList.add('hidden');
+            
+            // QUITAR EL BORDE NEUTRO
+            roleCard.classList.remove('role-card-neutral');
+            
+            // AÑADIR EL BORDE (¡AHORA SÍ!)
+            const isImpostor = impostorIndexes.includes(currentPlayerIndex);
+            if (isImpostor) {
+                roleCard.classList.add('role-card-impostor');
+            } else {
+                roleCard.classList.add('role-card-group');
+            }
+        }
+        function hideRoleDisplay() {
+            roleInfo.classList.add('hidden');
+            holdToRevealBtn.classList.remove('hidden');
+            
+            // QUITAR EL BORDE
+            roleCard.classList.remove('role-card-group', 'role-card-impostor');
+            // AÑADIR BORDE NEUTRO
+            roleCard.classList.add('role-card-neutral');
+        }
+
+        // Avanzar al siguiente jugador
+        function nextPlayer() {
+            // Asegurarse de que el rol esté oculto para el próximo jugador
+            hideRoleDisplay();
+
+            currentPlayerIndex++;
+            if (currentPlayerIndex < players.length) {
+                // Todavía quedan jugadores por ver su rol
+                showPassPhoneScreen();
+            } else {
+                // Todos han visto su rol, empieza el juego
+                showGameplayScreen();
+            }
+        }
+
+        // Mostrar la pantalla de juego
+        function showGameplayScreen() {
+            gameCategory.textContent = selectedCategory;
+            gamePlayerList.innerHTML = ""; // Limpiar lista anterior
+            players.forEach(player => {
+                const li = document.createElement('li');
+                li.textContent = player;
+                gamePlayerList.appendChild(li);
+            });
+            
+            // NUEVO: Mostrar el jugador que empieza
+            document.getElementById('startingPlayerName').textContent = startingPlayer;
+            
+            showScreen('gameplay');
+        }
+
+        // Mostrar la pantalla de revelación final
+        function showReveal() {
+            revealWord.textContent = selectedWordObj.word;
+            revealImpostors.innerHTML = ""; // Limpiar lista anterior
+            
+            if (allImpostorModeActive) {
+                const li = document.createElement('li');
+                li.textContent = "¡TODOS ERAN IMPOSTORES!";
+                li.className = "text-yellow-300";
+                revealImpostors.appendChild(li);
+            } else if (impostorIndexes.length === 0) { 
+                const li = document.createElement('li');
+                li.textContent = "¡Nadie!";
+                revealImpostors.appendChild(li);
+            } else {
+                impostorIndexes.forEach(index => {
+                    const li = document.createElement('li');
+                    li.textContent = players[index];
+                    revealImpostors.appendChild(li);
+                });
+            }
+
+            showScreen('reveal');
+        }
+
+        // Volver a la pantalla de configuración
+        function playAgain() {
+            // No reseteamos los nombres de los jugadores por si quieren volver a jugar
+            impostorIndexes = [];
+            selectedCategory = "";
+            selectedWordObj = null;
+            currentPlayerIndex = 0;
+            allImpostorModeActive = false; // Resetear el estado de troll
+            startingPlayer = ""; // NUEVO: Resetear jugador inicial
+            showScreen('setup');
+            // No reseteamos la selección de categorías por si quieren jugar con las mismas
+        }
+
+        // --- EVENT LISTENERS ---
+        addPlayerBtn.addEventListener('click', addPlayerInput);
+        removePlayerBtn.addEventListener('click', removePlayerInput);
+        playerListDiv.addEventListener('input', updatePlayerButtons); // Para que se actualice al escribir
+        impostorCountSelect.addEventListener('change', updatePlayerButtons); // Por si cambian el número
+        startGameBtn.addEventListener('click', startGame);
+        
+        
+        // --- Eventos para "Mantener Pulsado" ---
+        // ESTA ES LA SECCIÓN CORREGIDA
+        
+        // Mouse
+        holdToRevealBtn.addEventListener('mousedown', () => {
+            playClickSound();
+            revealRole();
+        });
+        // El evento de 'soltar' se escucha en el 'roleInfo' que aparece
+        roleInfo.addEventListener('mouseup', hideRoleDisplay);
+        // Si el ratón se sale del área del rol, también se oculta
+        roleInfo.addEventListener('mouseleave', hideRoleDisplay);
+
+        // Táctil (móvil)
+        holdToRevealBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevenir zoom, etc.
+            playClickSound();
+            revealRole();
+        });
+        // El evento de 'soltar' (touchend) se escucha en el 'roleInfo'
+        roleInfo.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            hideRoleDisplay();
+        });
+
+
+        // Botón de Siguiente Jugador
+        nextPlayerBtn.addEventListener('click', nextPlayer);
+        
+        endGameBtn.addEventListener('click', showReveal);
+        playAgainBtn.addEventListener('click', playAgain);
+
+        // --- Listeners para botones de categorías ---
+        document.getElementById('selectAllCategoriesBtn').addEventListener('click', () => setAllCategories(true));
+        document.getElementById('deselectAllCategoriesBtn').addEventListener('click', () => setAllCategories(false));
+
+        // --- Listeners para el Dropdown ---
+        categoryMultiSelectButton.addEventListener('click', () => {
+            categoryDropdownMenu.classList.toggle('hidden');
+        });
+
+        // Actualizar al marcar/desmarcar
+        categoryCheckboxList.addEventListener('change', updateSelectedCategories);
+
+        // Cerrar dropdown si se hace clic fuera
+        document.addEventListener('click', (e) => {
+            if (!categoryMultiSelectButton.contains(e.target) && !categoryDropdownMenu.contains(e.target)) {
+                categoryDropdownMenu.classList.add('hidden');
+            }
+        });
+
+        // --- Listeners para los Toggles ---
+        toggleClue.addEventListener('change', (e) => {
+            impostorSeesClue = e.target.checked;
+        });
+        
+        toggleTroll.addEventListener('change', (e) => {
+            toggleTrollPercentContainer.classList.toggle('hidden', !e.target.checked);
+        });
+
+
+        // --- INICIALIZACIÓN ---
+        function initialize() {
+            // Registro de Service Worker para PWA
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado', reg))
+                    .catch(err => console.log('Error al registrar SW', err));
+            }
+
+            loadCategories();
+            // Añadir los 3 jugadores iniciales
+            addPlayerInput();
+            addPlayerInput();
+            addPlayerInput();
+            
+            // Lógica de la Intro
+            const introVideo = document.getElementById('introVideo');
+            const skipIntroBtn = document.getElementById('skipIntroBtn');
+
+            function finishIntro() {
+                introVideo.pause();
+                showScreen('setup');
+                startBackgroundMusic();
+            }
+
+            introVideo.onended = finishIntro;
+            skipIntroBtn.onclick = finishIntro;
+
+            // Intentar reproducir intro (puede fallar sin interacción, así que mostramos botón si falla)
+            introVideo.play().catch(() => {
+                // Si el navegador bloquea el autoplay, el usuario tendrá que pulsar "Saltar" o interactuar
+                console.log("Autoplay bloqueado");
+            });
+
+            showScreen('intro');
+
+            // Añadir sonido de clic a TODOS los botones actuales y futuros
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('button') || e.target.closest('.btn') || e.target.closest('.slider')) {
+                    if (screens.intro.classList.contains('hidden')) { // No sonar pop durante la intro si se puede
+                         playClickSound();
+                    }
+                    startBackgroundMusic(); // Intentar iniciar música con cualquier clic
+                }
+            });
+        }
+
+        initialize();
+    </script>
+</body>
+</html>

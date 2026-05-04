@@ -1,0 +1,17 @@
+# Ignorar carpetas de plataforma solicitadas
+Android/
+Resources/
+
+# Ignorar dependencias y archivos de construcción de Desktop
+Desktop/node_modules/
+Desktop/dist/
+
+# Archivos temporales de sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+
+# Archivos de audio/video grandes que ya están en sus carpetas
+*.mp3
+*.mp4
+*.aup3
